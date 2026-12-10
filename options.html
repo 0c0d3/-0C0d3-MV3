@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0c0d3 - Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; max-width: 980px; line-height: 1.4; }
+    h1 { margin: 0 0 8px; }
+    .muted { color: #555; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px; margin: 12px 0; }
+    label { display: block; margin: 8px 0 4px; font-weight: 600; }
+    textarea, input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; }
+    textarea { min-height: 180px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .ok { color: #0a7a2f; }
+    .err { color: #b00020; }
+    .small { font-size: 12px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eee; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>0c0d3 Ad-Blocker</h1>
+  <div class="muted">Dashboard / opciones (MV3)</div>
+
+  <div class="card">
+    <div class="row">
+      <label><input type="checkbox" id="enabled"> Extensión habilitada</label>
+      <span class="pill" id="statusPill">Cargando...</span>
+    </div>
+    <div id="status" class="small muted"></div>
+    <div class="row">
+      <button id="save">Guardar</button>
+      <button id="updateNow">Actualizar listas ahora</button>
+      <button id="refresh">Refrescar estado</button>
+    </div>
+    <div id="msg" class="small"></div>
+  </div>
+
+  <div class="card">
+    <h2>Listas personalizadas (URL)</h2>
+    <div class="muted small">Se agregan a las listas integradas (las integradas no se modifican). Una URL por línea.</div>
+    <label for="customSubs">URLs de listas (https://...)</label>
+    <textarea id="customSubs" placeholder="https://ejemplo.com/mi-lista.txt"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Reglas personalizadas</h2>
+    <div class="muted small">Modo estable: bloqueo de red por DNR + filtro de respuestas de YouTube (Firefox), sin cosméticos ni inyección en la página. Soportado: <code>||dominio.com^</code>, <code>||dominio.com/ruta</code> y hosts (<code>0.0.0.0 dominio.com</code>). Reglas cosméticas no aplican en este modo.</div>
+    <label for="userRules">Reglas personalizadas (una por línea)</label>
+    <textarea id="userRules" placeholder="||ejemplo-ads.com^&#10;example.com##.banner-ad"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Listas integradas</h2>
+    <div class="muted small">Estas son las listas incluidas por defecto. Se descargan en tiempo de ejecución.</div>
+    <table>
+      <thead><tr><th>#</th><th>URL</th></tr></thead>
+      <tbody id="builtin"></tbody>
+    </table>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
