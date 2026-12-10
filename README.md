@@ -1,57 +1,99 @@
-# 0c0d3 Ad Blocker MV3
+# 0c0d3 Ad-Blocker (Firefox MV3)
 
-<img src="https://i.imgur.com/mAw5qh8.png" width="128" alt="0c0d3 icon">
+Firefox Manifest V3 ad-blocker. It uses two complementary, maintenance-light
+mechanisms and never injects scripts into pages or touches the DOM:
 
-> **Legal notice**  
-> I am not the owner nor do I guarantee the third-party filter lists used in `build.js`.  
-> Those lists are the property of their respective authors and are provided as-is.  
-> This project's source code is released under the MIT License — see `build.js` header.
+1. **declarativeNetRequest (DNR)** — the browser natively blocks ad/tracker
+   requests from curated filter lists and packaged static rules.
+2. **Firefox response filter for YouTube** — rewrites the watch/shorts/live/embed
+   page HTML and the first-party `youtubei/v1/player`, `get_watch`, `next`,
+   `browse`, `resolve_url`, `reel/reel_item_watch` and SPA `watch?` / `playlist`
+   JSON in flight. It renames only the ad keys (`adPlacements`, `playerAds`,
+   `adSlots`) so the player finds no ad schedule. This removes pre-roll, mid-roll
+   and SPA-navigation ads without breaking playback. Everything else (video
+   formats, captions, playback data) is passed through unchanged.
 
-## Privacy & Data Collection
+## Architecture
 
-**0c0d3 does not collect, transmit, or store any personal data.**
+- `manifest.json` — MV3 manifest, static ruleset + popup + options page.
+- `rules/base_rules.json` — packaged static DNR rules (work offline, no network).
+- `background.js` — downloads the curated filter lists, extracts safe network
+  rules (domains, `||domain^`, `||domain/path`, hosts lines), applies them as
+  dynamic DNR rules, and restores them on startup.
+- `youtube.js` — Firefox-only `webRequest.filterResponseData` filter that strips
+  YouTube ad placements from player responses.
+- `popup.html/js` — toolbar popup with status and quick actions.
+- `options.html/js` — dashboard: enable/disable, custom list URLs, custom rules.
+- `build-reproducible.sh` — deterministic packaging (fixed timestamps, sorted files).
 
-- The extension runs entirely locally. No data is sent to any server by the extension code itself.
-- Filter lists are downloaded from third-party maintainers at build time and at runtime (hourly auto-update + manual refresh). Only the list URLs are requested — no browsing data is transmitted.
-- The third-party filter lists incorporated may contain domain names, URL patterns, and CSS selectors used solely for local ad and tracker blocking. The maintainers of those lists may collect anonymous usage statistics via their own CDNs; refer to each list's homepage for their privacy practices.
-- Network blocking uses Firefox's `webRequest` API with host-based matching and URL pattern checks. No request bodies are read or exfiltrated.
+## Default filter lists
 
+The extension ships with a curated default set and downloads it at startup:
 
-## Third-party filter lists
+- EasyList
+- EasyPrivacy
+- AdGuard Base (optimized)
+- uBlock Origin quick-fixes
+- Anti-Adblock Filters
 
-| # | List | URL | Homepage |
-|---|------|-----|----------|
-| 1 | EasyList | https://easylist.to/easylist/easylist.txt | https://easylist.to/ |
-| 2 | EasyPrivacy | https://easylist.to/easylist/easyprivacy.txt | https://easylist.to/ |
-| 3 | AdGuard Base | https://filters.adtidy.org/extension/ublock/filters/2_optimized.txt | https://adguard.com/ |
-| 4 | AdGuard Spyware | https://filters.adtidy.org/extension/ublock/filters/3_optimized.txt | https://adguard.com/ |
-| 5 | AdGuard Social | https://filters.adtidy.org/extension/ublock/filters/4_optimized.txt | https://adguard.com/ |
-| 6 | AdGuard Annoyances | https://filters.adtidy.org/extension/ublock/filters/14_optimized.txt | https://adguard.com/ |
-| 7 | AdGuard Mobile | https://filters.adtidy.org/extension/ublock/filters/11_optimized.txt | https://adguard.com/ |
-| 8 | AdGuard Track Param | https://filters.adtidy.org/extension/ublock/filters/17_optimized.txt | https://adguard.com/ |
-| 9 | uBlock Filters | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt | https://github.com/uBlockOrigin/uAssets |
-| 10 | uBlock Badware | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt | https://github.com/uBlockOrigin/uAssets |
-| 11 | uBlock Privacy | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt | https://github.com/uBlockOrigin/uAssets |
-| 12 | uBlock Resource Abuse | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/resource-abuse.txt | https://github.com/uBlockOrigin/uAssets |
-| 13 | uBlock Unbreak | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/unbreak.txt | https://github.com/uBlockOrigin/uAssets |
-| 14 | uBlock Quick Fixes | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/quick-fixes.txt | https://github.com/uBlockOrigin/uAssets |
-| 15 | uBlock Annoyances | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances.txt | https://github.com/uBlockOrigin/uAssets |
-| 16 | uBlock Cookie Notices | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances-cookies.txt | https://github.com/uBlockOrigin/uAssets |
-| 17 | uBlock Others | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/annoyances-others.txt | https://github.com/uBlockOrigin/uAssets |
-| 18 | Fanboy Annoyances | https://easylist.to/easylist/fanboy-annoyance.txt | https://fanboy.co.nz/ |
-| 19 | Fanboy Social | https://easylist.to/easylist/fanboy-social.txt | https://fanboy.co.nz/ |
-| 20 | Fanboy Cookie | https://secure.fanboy.co.nz/fanboy-cookie.txt | https://fanboy.co.nz/ |
-| 21 | Yoyo.org | https://pgl.yoyo.org/adservers/serverlist.php?hostformat=nohtml | https://pgl.yoyo.org/ |
-| 22 | ClearURLs | https://raw.githubusercontent.com/DandelionSprout/adfilt/master/ClearURLs%20for%20uBo/clear_urls_uboified.txt | https://github.com/DandelionSprout/adfilt |
-| 23 | I Don't Care Cookies | https://www.i-dont-care-about-cookies.eu/abp/ | https://www.i-dont-care-about-cookies.eu/ |
-| 24 | Anti Paywall | https://raw.githubusercontent.com/liamengland1/miscfilters/master/antipaywall.txt | https://github.com/liamengland1/miscfilters |
-| 25 | HaGezi Pro | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt | https://github.com/hagezi/dns-blocklists |
-| 26 | HaGezi Threat Intel | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.medium.txt | https://github.com/hagezi/dns-blocklists |
-| 27 | OISD Small | https://small.oisd.nl/ | https://oisd.nl/ |
-| 28 | D3Ward Hosts | https://raw.githubusercontent.com/d3ward/toolz/master/src/d3host.txt | https://github.com/d3ward/toolz |
-| 29 | AdGuard Anti-Adblock | https://raw.githubusercontent.com/AdguardTeam/AdguardFilters/refs/heads/master/AnnoyancesFilter/Popups/sections/antiadblock.txt | https://github.com/AdguardTeam/AdguardFilters |
-| 30 | Admiral Domains | https://raw.githubusercontent.com/LanikSJ/ubo-filters/main/filters/getadmiral-domains.txt | https://github.com/LanikSJ/ubo-filters |
+`DEFAULT_LISTS` in `background.js` is empty only if you explicitly change it.
 
+## Safety / stability
 
-## Donate
-https://cafecito.app/0c0d3
+- Safe hosts (YouTube playback, Google, DuckDuckGo, social CDNs, etc.) are excluded
+  from DNR domain blocking so normal browsing and video playback keep working.
+- The YouTube filter only rewrites when the response is valid JSON and the rewrite
+  succeeds. On any error, non-JSON body, or missing API, the original response is
+  passed through unchanged, so playback is never broken.
+- Dynamic rules are capped and retried with fewer rules if the browser rejects the
+  batch, so a limit error does not leave the extension without any rules.
+- Cosmetic filtering is intentionally not used: DOM/CSS rewriting is what breaks
+  YouTube and needs constant maintenance.
+
+## Build (reproducible)
+
+Requirements: Linux + Python 3 (standard library only). No network required.
+
+```bash
+chmod +x build-reproducible.sh
+./build-reproducible.sh
+```
+
+Output: `dist/0c0d3-3.2.xpi` (unsigned, deterministic ZIP/XPI).
+
+The build is deterministic: sorted files, fixed ZIP timestamps, stable permissions,
+and `META-INF/`, `dist/`, `.git/`, the build script and this README excluded.
+
+Verify:
+
+```bash
+./build-reproducible.sh
+cp dist/0c0d3-3.2.xpi /tmp/build1.xpi
+./build-reproducible.sh
+sha256sum /tmp/build1.xpi dist/0c0d3-3.2.xpi
+```
+
+## Permissions
+
+- `declarativeNetRequest`, `declarativeNetRequestWithHostAccess` — network blocking.
+- `storage`, `alarms` — settings and periodic list refresh.
+- `webRequest`, `webRequestBlocking`, `webRequestFilterResponse` — YouTube
+  response rewriting (Firefox-only API).
+- `host_permissions: <all_urls>` — filter lists cover the whole web.
+
+## Lint (AMO)
+
+```bash
+npx --yes web-ext@7.12.0 lint --source-dir=dist/0c0d3-3.2.xpi
+```
+
+## AMO notes
+
+- No `eval` / `new Function`.
+- No remote code execution; only filter list text is downloaded and parsed as data.
+- The YouTube filter modifies a JSON response body; it does not execute or inject code.
+- `META-INF` signatures are not included in source; AMO adds signatures when signing.
+
+## License
+
+MIT (see `LICENSE`).

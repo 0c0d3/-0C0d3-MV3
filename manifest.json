@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "0c0d3",
+  "version": "3.2",
+  "description": "0c0d3 Ad-Blocker (DNR + filtro YouTube)",
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess",
+    "storage",
+    "alarms",
+    "webRequest",
+    "webRequestBlocking",
+    "webRequestFilterResponse"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "page": "background.html"
+  },
+  "action": {
+    "default_title": "0c0d3 Ad-Blocker",
+    "default_popup": "popup.html",
+    "default_area": "navbar"
+  },
+  "icons": {
+    "48": "icons/icon.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{bb6f4d85-3cea-4bb4-8599-be8362e09673}",
+      "strict_min_version": "113.0"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "base_rules",
+        "enabled": true,
+        "path": "rules/base_rules.json"
+      }
+    ]
+  }
+}
